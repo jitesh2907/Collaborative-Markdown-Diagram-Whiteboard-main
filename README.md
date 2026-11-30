@@ -153,11 +153,11 @@ Visit **`http://localhost:3001`**.
 
 ### 4. Deploy to Vercel
 
-This repository includes a [`vercel.json`](./vercel.json) and serverless API handler ([`api/index.mjs`](./api/index.mjs)) to deploy the React/Vite frontend and Express `/api/*` endpoints to Vercel:
+This repository includes a [`vercel.json`](./vercel.json) configured with Vercel Services (`client` via Vite and `server` via Express):
 
 1. Import `https://github.com/jitesh2907/Collaborative-Markdown-Diagram-Whiteboard-main` into Vercel.
 2. *(Recommended for persistence)* Set `DATABASE_URL` in **Vercel Project Settings → Environment Variables** (otherwise serverless falls back to ephemeral `/tmp/.data/db.json`).
-3. *(Optional for live multi-user WebSockets)* Vercel serverless functions do not host persistent WebSockets (`/ws`); deploy the Node server (`server/`) on a WebSocket-capable host (e.g. Render, Railway, Fly.io) and set `VITE_WS_URL` (e.g. `wss://your-server.example.com/ws/doc`) in Vercel Environment Variables.
+3. *(Optional for live multi-user WebSockets)* Vercel serverless functions do not host persistent WebSockets (`/ws`); deploy `server/` on a WebSocket-capable host (e.g. Render, Railway, Fly.io) and set `VITE_WS_URL` (such as `wss://your-server.example.com/ws/doc`) in Vercel Environment Variables.
 
 ---
 
