@@ -3,7 +3,14 @@ import { db } from '../db/index.js';
 import { createRequire } from 'module';
 
 const customRequire = createRequire(import.meta.url);
-const utils = customRequire('y-websocket/bin/utils');
+let cachedUtils: any = null;
+
+export function getYjsUtils() {
+  if (!cachedUtils) {
+    cachedUtils = customRequire('y-websocket/bin/utils');
+  }
+  return cachedUtils;
+}
 
 interface RoomState {
   docId: string;
@@ -17,6 +24,7 @@ interface RoomState {
 const activeRooms = new Map<string, RoomState>();
 
 export function setupYjsPersistence() {
+  const utils = getYjsUtils();
   utils.setPersistence({
     bindState: async (docName: string, ydoc: any) => {
       console.log(`[Yjs] Binding state for room: ${docName}`);
@@ -123,5 +131,3 @@ export async function pushContentToRoom(docId: string, newContent: string) {
 export function getActiveRoomDoc(docId: string) {
   return activeRooms.get(docId)?.ydoc || null;
 }
-
-export { utils };

@@ -122,8 +122,8 @@ flowchart TD
 
 ```bash
 # Clone the repository
-git clone https://github.com/your-org/collaborative-markdown-whiteboard.git
-cd collaborative-markdown-whiteboard
+git clone https://github.com/jitesh2907/Collaborative-Markdown-Diagram-Whiteboard-main.git
+cd Collaborative-Markdown-Diagram-Whiteboard-main
 
 # Install root, backend server, and frontend client dependencies
 npm run install:all
@@ -150,6 +150,14 @@ npm start
 ```
 
 Visit **`http://localhost:3001`**.
+
+### 4. Deploy to Vercel
+
+This repository includes a [`vercel.json`](./vercel.json) and serverless API handler ([`api/index.mjs`](./api/index.mjs)) to deploy the React/Vite frontend and Express `/api/*` endpoints to Vercel:
+
+1. Import `https://github.com/jitesh2907/Collaborative-Markdown-Diagram-Whiteboard-main` into Vercel.
+2. *(Recommended for persistence)* Set `DATABASE_URL` in **Vercel Project Settings → Environment Variables** (otherwise serverless falls back to ephemeral `/tmp/.data/db.json`).
+3. *(Optional for live multi-user WebSockets)* Vercel serverless functions do not host persistent WebSockets (`/ws`); deploy the Node server (`server/`) on a WebSocket-capable host (e.g. Render, Railway, Fly.io) and set `VITE_WS_URL` (e.g. `wss://your-server.example.com/ws/doc`) in Vercel Environment Variables.
 
 ---
 
@@ -321,6 +329,13 @@ ws://localhost:3001/ws/doc/:document_id
 
 ---
 
+## 👥 Contributors
+
+- **[jitesh2907](https://github.com/jitesh2907)** — Creator & Maintainer
+
+---
+
 ## 📄 License
 
-Distributed under the **MIT License**. See `LICENSE` for details.
+Copyright (c) 2026 [jitesh2907](https://github.com/jitesh2907/Collaborative-Markdown-Diagram-Whiteboard-main).  
+Distributed under the **MIT License**. See [LICENSE](./LICENSE) for details.

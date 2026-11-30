@@ -2,6 +2,19 @@
   "name": "collaborative-markdown-mermaid-whiteboard",
   "version": "1.0.0",
   "description": "Collaborative Markdown & Diagram Whiteboard with real-time CRDT sync, live Mermaid rendering, version history snapshots, and clean export pipeline.",
+  "author": "jitesh2907",
+  "contributors": [
+    {
+      "name": "jitesh2907",
+      "url": "https://github.com/jitesh2907"
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/jitesh2907/Collaborative-Markdown-Diagram-Whiteboard-main",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jitesh2907/Collaborative-Markdown-Diagram-Whiteboard-main.git"
+  },
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "dev:server": "npm --prefix server run dev",

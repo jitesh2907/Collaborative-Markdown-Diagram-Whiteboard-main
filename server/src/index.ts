@@ -1,57 +1,11 @@
-import express from 'express';
 import http from 'http';
-import path from 'path';
-import fs from 'fs';
-import cors from 'cors';
-import dotenv from 'dotenv';
 import { WebSocketServer } from 'ws';
 import { db } from './db/index.js';
-import documentsRouter from './routes/documents.js';
-import snapshotsRouter from './routes/snapshots.js';
-import templatesRouter from './routes/templates.js';
-import { setupYjsPersistence, utils } from './websocket/yjsHandler.js';
+import { createApp } from './app.js';
+import { getYjsUtils, setupYjsPersistence } from './websocket/yjsHandler.js';
 
-dotenv.config();
-
-const app = express();
+const app = createApp({ serveStatic: true });
 const port = process.env.PORT || 3001;
-
-app.use(cors());
-app.use(express.json({ limit: '10mb' }));
-
-// Health check endpoint
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    service: 'MermaidFlow Collaborative Engine',
-    timestamp: new Date().toISOString(),
-  });
-});
-
-// REST Routes
-app.use('/api/documents', documentsRouter);
-app.use('/api/documents/:docId/snapshots', snapshotsRouter);
-app.use('/api/templates', templatesRouter);
-
-// Serve compiled frontend in production or if client/dist exists
-const clientDistPath = path.resolve(process.cwd(), '../client/dist');
-const localClientDistPath = path.resolve(process.cwd(), 'client/dist');
-const distPath = fs.existsSync(clientDistPath)
-  ? clientDistPath
-  : fs.existsSync(localClientDistPath)
-  ? localClientDistPath
-  : null;
-
-if (distPath) {
-  console.log(`[Static] Serving frontend static assets from: ${distPath}`);
-  app.use(express.static(distPath));
-  app.get('*', (req, res, next) => {
-    if (req.path.startsWith('/api') || req.path.startsWith('/ws')) {
-      return next();
-    }
-    res.sendFile(path.join(distPath, 'index.html'));
-  });
-}
 
 const server = http.createServer(app);
 
@@ -75,7 +29,7 @@ wss.on('connection', (ws, req) => {
   }
 
   console.log(`[WebSocket] Client connected for room: "${docName}"`);
-  utils.setupWSConnection(ws, req, { docName, gc: true });
+  getYjsUtils().setupWSConnection(ws, req, { docName, gc: true });
 });
 
 // Upgrade HTTP connection to WebSocket

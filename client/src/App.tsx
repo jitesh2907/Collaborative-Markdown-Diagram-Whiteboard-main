@@ -81,10 +81,58 @@ export const App: React.FC = () => {
     ytext,
     awareness,
     status,
+    isIndexedDbSynced,
+    isWsSynced,
     connectedUsers,
     content: crdtContent,
     currentUser,
   } = useCollaboration({ docId });
+
+  // Seed editor from REST document content when WebSocket sync is unavailable (e.g. serverless)
+  useEffect(() => {
+    if (
+      ytext &&
+      isIndexedDbSynced &&
+      !isWsSynced &&
+      status === 'disconnected' &&
+      ytext.length === 0 &&
+      documentData?.id === docId &&
+      documentData.content
+    ) {
+      ytext.insert(0, documentData.content);
+    }
+  }, [ytext, isIndexedDbSynced, isWsSynced, status, documentData, docId]);
+
+  // Fallback REST auto-save when WebSocket sync is not connected
+  useEffect(() => {
+    if (
+      status === 'connected' ||
+      !isIndexedDbSynced ||
+      documentData?.id !== docId ||
+      !crdtContent ||
+      crdtContent === documentData.content
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/documents/${docId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: crdtContent }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setDocumentData(data.document);
+        }
+      } catch (err) {
+        console.error('Fallback REST auto-save failed:', err);
+      }
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [status, isIndexedDbSynced, docId, crdtContent, documentData]);
 
   // Fallback content if CRDT hasn't populated yet
   const activeContent = crdtContent || documentData?.content || '';

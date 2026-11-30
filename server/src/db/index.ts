@@ -1,7 +1,12 @@
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import { Pool } from 'pg';
 import { STARTER_TEMPLATES } from './templates.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export interface User {
   id: string;
@@ -50,6 +55,7 @@ interface LocalDatabase {
 export class DatabaseService {
   private pgPool: Pool | null = null;
   private isPostgres = false;
+  private initPromise: Promise<void> | null = null;
   private localDbPath: string;
   private localData: LocalDatabase = {
     users: [],
@@ -59,14 +65,45 @@ export class DatabaseService {
   };
 
   constructor() {
-    const dataDir = path.resolve(process.cwd(), '.data');
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
+    const isServerless = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+    let dataDir = isServerless
+      ? path.join(os.tmpdir(), '.data')
+      : path.resolve(process.cwd(), '.data');
+
+    try {
+      if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+      }
+    } catch {
+      dataDir = path.join(os.tmpdir(), '.data');
+      if (!fs.existsSync(dataDir)) {
+        fs.mkdirSync(dataDir, { recursive: true });
+      }
     }
     this.localDbPath = path.join(dataDir, 'db.json');
   }
 
   async init(): Promise<void> {
+    if (!this.initPromise) {
+      this.initPromise = this.performInit().catch((err) => {
+        this.initPromise = null;
+        throw err;
+      });
+    }
+    return this.initPromise;
+  }
+
+  private resolveSchemaPath(): string | null {
+    const candidates = [
+      path.resolve(__dirname, 'schema.sql'),
+      path.resolve(process.cwd(), 'server/dist/db/schema.sql'),
+      path.resolve(process.cwd(), 'server/src/db/schema.sql'),
+      path.resolve(process.cwd(), 'src/db/schema.sql'),
+    ];
+    return candidates.find((candidate) => fs.existsSync(candidate)) || null;
+  }
+
+  private async performInit(): Promise<void> {
     const dbUrl = process.env.DATABASE_URL;
     if (dbUrl) {
       try {
@@ -74,8 +111,8 @@ export class DatabaseService {
         this.pgPool = new Pool({ connectionString: dbUrl });
         const client = await this.pgPool.connect();
         try {
-          const schemaPath = path.resolve(process.cwd(), 'src/db/schema.sql');
-          if (fs.existsSync(schemaPath)) {
+          const schemaPath = this.resolveSchemaPath();
+          if (schemaPath) {
             const schemaSql = fs.readFileSync(schemaPath, 'utf-8');
             await client.query(schemaSql);
           }

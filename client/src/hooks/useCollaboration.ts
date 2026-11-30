@@ -25,6 +25,8 @@ export function useCollaboration({ docId, userName, userColor }: UseCollaboratio
   const [status, setStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
   const [connectedUsers, setConnectedUsers] = useState<UserPresence[]>([]);
   const [content, setContent] = useState<string>('');
+  const [isIndexedDbSynced, setIsIndexedDbSynced] = useState<boolean>(false);
+  const [isWsSynced, setIsWsSynced] = useState<boolean>(false);
   
   const ydocRef = useRef<Y.Doc | null>(null);
   const providerRef = useRef<WebsocketProvider | null>(null);
@@ -45,25 +47,35 @@ export function useCollaboration({ docId, userName, userColor }: UseCollaboratio
     ydocRef.current = ydoc;
     ytextRef.current = ytext;
 
+    setIsIndexedDbSynced(false);
+    setIsWsSynced(false);
+    setStatus('connecting');
+
     // 1. Connection Resilience: Buffer local edits in IndexedDB for offline capability
     const indexeddb = new IndexeddbPersistence(docId, ydoc);
     persistenceRef.current = indexeddb;
 
     indexeddb.on('synced', () => {
       console.log(`[SyncEngine] IndexedDB local cache loaded for ${docId}`);
+      setIsIndexedDbSynced(true);
       setContent(ytext.toString());
     });
 
-    // 2. WebSocket Relay Connection
+    // 2. WebSocket Relay Connection (supports optional external VITE_WS_URL)
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    // Use Vite proxy (/ws) or direct port 3001
-    const wsUrl = `${protocol}//${window.location.host}/ws/doc`;
+    const wsUrl = import.meta.env.VITE_WS_URL || `${protocol}//${window.location.host}/ws/doc`;
 
     const provider = new WebsocketProvider(wsUrl, docId, ydoc, {
       connect: true,
       params: { room: docId },
     });
     providerRef.current = provider;
+
+    provider.on('sync', (synced: boolean) => {
+      if (synced) {
+        setIsWsSynced(true);
+      }
+    });
 
     // Connection lifecycle
     provider.on('status', (event: { status: 'connected' | 'connecting' | 'disconnected' }) => {
@@ -126,6 +138,8 @@ export function useCollaboration({ docId, userName, userColor }: UseCollaboratio
     provider: providerRef.current,
     awareness: providerRef.current?.awareness || null,
     status,
+    isIndexedDbSynced,
+    isWsSynced,
     connectedUsers,
     content,
     currentUser: {
