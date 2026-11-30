@@ -2,9 +2,12 @@
 
 > **Real-Time Collaborative Markdown & Diagram Whiteboard**  
 > Engineered with deterministic CRDT synchronization, zero-flicker live Mermaid rendering, graceful syntax error recovery, automated version snapshots with visual diffing, and an offline-ready export pipeline.
+>
+> 🌐 **Live Demo:** [https://collaborative-markdown-diagram-whit.vercel.app/](https://collaborative-markdown-diagram-whit.vercel.app/)
 
 ---
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://collaborative-markdown-diagram-whit.vercel.app/)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18.3-61dafb?logo=react&logoColor=black)
 ![CodeMirror](https://img.shields.io/badge/CodeMirror-6-black?logoColor=white)
@@ -152,6 +155,8 @@ npm start
 Visit **`http://localhost:3001`**.
 
 ### 4. Deploy to Vercel
+
+🌐 **Live Deployment:** [https://collaborative-markdown-diagram-whit.vercel.app/](https://collaborative-markdown-diagram-whit.vercel.app/)
 
 This repository includes a [`vercel.json`](./vercel.json) configured with Vercel Services (`client` via Vite and `server` via Express):
 
